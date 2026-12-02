@@ -90,8 +90,6 @@ async def run_sync_pipeline(
                 adz_jobs, adz_errs = res
                 all_jobs.extend(adz_jobs)
                 errors.extend(adz_errs)
-                if adz_jobs and not adz_errs:
-                    cleanly_synced_sources.add("adzuna_in")
 
     if normalized_filter in (None, "jobspy_in"):
         js_jobs, js_errs = await asyncio.to_thread(fetch_jobspy_india_jobs)

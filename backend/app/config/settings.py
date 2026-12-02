@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     # India Job Ingestion Connectors (optional)
     ADZUNA_APP_ID: str | None = None
     ADZUNA_APP_KEY: str | None = None
+    ADZUNA_REQUEST_DELAY_SEC: float = 1.2
     ENABLE_JOBSPY_INDIA: bool = False
     EXTRA_ATS_COMPANIES_JSON: str | None = None
 
