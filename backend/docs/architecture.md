@@ -16,7 +16,7 @@
 All microservices build natively out of Docker `docker-compose.yml`. Production triggers isolate specifically via `ci-cd.yml` utilizing standard Blue/Green deployment matrices over Vercel (Front) and Render (Back).
 
 ![Architecture Flow Placeholder - Update Post Deploy]
-*(User requests route via NGINX Proxy -> Rate Limiter -> Auth Check -> FASTAPI Worker -> Vector DB / OpenAI / Celery -> Websocket Response)*
+*(User requests route via NGINX Proxy -> Rate Limiter -> Auth Check -> FastAPI Worker -> Vector DB / Google Gemini / Celery -> WebSocket Response)*
 
 ## Security Perimeter
 - OWASP Headers dynamically appended.

@@ -33,7 +33,7 @@ def async_ats_scoring(self, resume_id: int, job_id: int):
             match = Match(resume_id=resume.id, job_id=job.id)
             db.add(match)
             
-        match.ats_score = score_data["ats_score"]
+        match.ats_score = float(score_data["ats_score"])
         match.matched_skills = json.dumps(score_data["matched_skills"])
         match.missing_skills = json.dumps(score_data["missing_skills"])
         db.commit()

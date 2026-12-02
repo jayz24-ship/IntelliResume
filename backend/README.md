@@ -29,7 +29,7 @@ Designed as a modern production prototype showcasing scalable micro-service capa
 ### 🏢 Recruiter Portal
 - **Candidate Explorer Matrix**: Instantly sift through top applicants via Semantic Similarity mapping.
 - **AI Insight Engine**: Scans incoming resumes highlighting "High-Risk" candidate factors (e.g. Job bouncing velocity).
-- **Automated Summaries**: Reduces 3-page resumes into 1-paragraph structured summaries using GPT-4 outputs.
+- **Automated Summaries**: Reduces 3-page resumes into 1-paragraph structured summaries using Google Gemini outputs.
 
 ### 👤 Candidate Experience
 - **Interactive Recharts Dashboard**: Visually map AST rankings over time across gauge rings, radar sweeps, and skill-gap pie formulations.
@@ -40,8 +40,8 @@ Designed as a modern production prototype showcasing scalable micro-service capa
 
 ## 🛠️ Technology Stack
 * **Frontend**: React 18, Vite, Tailwind CSS (v4), Shadcn/UI Patterns, Framer Motion, Recharts.
-* **Backend**: FastAPI, SQLALchemy, Pydantic, Passlib.
-* **AI/Data**: OpenAI, Qdrant Client, Scikit-learn (TF-IDF backup mechanisms), Spacy, NLTK.
+* **Backend**: FastAPI, SQLAlchemy, Pydantic, Passlib, NeonDB (Serverless PostgreSQL).
+* **AI/Data**: Google Gemini (`google-genai`), Qdrant Client, Scikit-learn (TF-IDF backup mechanisms), Spacy, NLTK.
 * **DevOps**: Docker, Github Actions CI/CD pipeline, NGINX SSL Proxying.
 
 ---
@@ -53,7 +53,7 @@ Designed as a modern production prototype showcasing scalable micro-service capa
 2. Initialize the platform configuration variables mapping your API keys:
    ```bash
    cp backend/.env.example backend/.env
-   # Ensure OPENAI_API_KEY is populated.
+   # Ensure GEMINI_API_KEY and DATABASE_URL (NeonDB) are populated.
    ```
 3. Boot the environment utilizing multi-node composition:
    ```bash

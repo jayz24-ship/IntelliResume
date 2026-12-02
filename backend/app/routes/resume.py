@@ -1,5 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from typing import List
 from app.models.models import User, Resume
 from app.database.connection import get_db
 from app.core.deps import get_current_active_user
@@ -9,6 +10,19 @@ from app.services.nlp_service import extract_skills, extract_education, extract_
 import json
 
 router = APIRouter()
+
+
+@router.get("/", response_model=List[ResumeResponse])
+def list_my_resumes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    return (
+        db.query(Resume)
+        .filter(Resume.user_id == current_user.id)
+        .order_by(Resume.id.desc())
+        .all()
+    )
 
 @router.post("/upload", response_model=ResumeResponse)
 async def upload_resume(

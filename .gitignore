@@ -1,0 +1,22 @@
+.venv/
+backend/.venv/
+.env
+# Environments & Secrets
+.venv/
+backend/.venv/
+.env
+backend/.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# Local Artifacts
+.shots/
+
+.env
+.env
+backend/.env
+.venv/
+backend/.venv/
+__pycache__/

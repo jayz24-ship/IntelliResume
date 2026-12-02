@@ -1,22 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { useNavigate } from 'react-router-dom';
-
-interface User {
-    id: number;
-    email: string;
-    name: string;
-    role: 'candidate' | 'recruiter';
-}
-
-interface AuthContextType {
-    user: User | null;
-    login: (token: string, user: User) => void;
-    logout: () => void;
-    loading: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type User } from './auth-context';
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
@@ -26,11 +10,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const initAuth = async () => {
             const token = localStorage.getItem('token');
             if (token) {
-                // Mock checking user, normally you fetch /users/me
-                // but let's assume we decode token or store user data in localStorage
-                const storedUser = localStorage.getItem('user');
-                if (storedUser) {
-                    setUser(JSON.parse(storedUser));
+                try {
+                    const { data } = await api.get<User>('/users/me');
+                    setUser(data);
+                    localStorage.setItem('user', JSON.stringify(data));
+                } catch {
+                    const storedUser = localStorage.getItem('user');
+                    if (storedUser) {
+                        setUser(JSON.parse(storedUser));
+                    } else {
+                        localStorage.removeItem('token');
+                    }
                 }
             }
             setLoading(false);
@@ -44,6 +34,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(userData);
     };
 
+    const updateUser = (userData: User) => {
+        localStorage.setItem('user', JSON.stringify(userData));
+        setUser(userData);
+    };
+
     const logout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -51,16 +46,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, updateUser, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );
-};
-
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
 };

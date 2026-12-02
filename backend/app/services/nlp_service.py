@@ -16,12 +16,15 @@ except OSError:
     download("en_core_web_sm")
     nlp = spacy.load('en_core_web_sm')
 
-# Predefined tech skills list (Basic example)
+# Predefined tech skills list for ATS and job ingestion extraction
 COMMON_SKILLS = [
-    "python", "java", "javascript", "react", "node", "sql", "postgresql",
-    "docker", "kubernetes", "aws", "gcp", "azure", "machine learning",
-    "nlp", "fastapi", "django", "flask", "c++", "ruby", "go", "php",
-    "html", "css", "vue", "angular", "agile", "scrum"
+    "python", "java", "javascript", "typescript", "react", "next.js", "node", "node.js",
+    "sql", "postgresql", "mysql", "mongodb", "redis", "qdrant", "graphql", "rest api",
+    "docker", "kubernetes", "terraform", "aws", "gcp", "azure", "linux", "ci/cd", "git",
+    "machine learning", "deep learning", "nlp", "llm", "rag", "pytorch", "tensorflow",
+    "scikit-learn", "pandas", "numpy", "spark", "kafka", "airflow",
+    "fastapi", "django", "flask", "spring boot", "c++", "rust", "ruby", "go", "php",
+    "html", "css", "tailwind", "vue", "angular", "agile", "scrum"
 ]
 
 def preprocess_text(text: str) -> str:
@@ -63,17 +66,13 @@ def preprocess_text(text: str) -> str:
 def extract_skills(text: str) -> List[str]:
     text_processed = text.lower()
     extracted = []
-    
-    # Using NER and phrase matching via Spacy
-    doc = nlp(text_processed)
-    
-    # Very basic skill extraction based on predefined terms
-    # In production, use trained NER model or comprehensive skill dataset
+
     for skill in COMMON_SKILLS:
-        if re.search(r'\b' + re.escape(skill) + r'\b', text_processed):
+        pattern = r'(?<![a-z0-9])' + re.escape(skill) + r'(?![a-z0-9])'
+        if re.search(pattern, text_processed):
             extracted.append(skill)
-            
-    return list(set(extracted))
+
+    return sorted(set(extracted))
 
 def extract_email(text: str) -> str | None:
     email_pattern = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'

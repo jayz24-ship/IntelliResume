@@ -12,7 +12,7 @@ def calculate_ats_score(resume_text: str, job_description: str, job_required_ski
     vectorizer = TfidfVectorizer()
     try:
         tfidf_matrix = vectorizer.fit_transform([processed_job, processed_resume])
-        cosine_sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+        cosine_sim = float(cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0])
     except Exception:
         cosine_sim = 0.0
 
@@ -42,9 +42,9 @@ def calculate_ats_score(resume_text: str, job_description: str, job_required_ski
         suggestions.append("Your resume content differs significantly from the job description context. Try aligning your experience descriptions with the job responsibilities.")
         
     return {
-        "ats_score": round(ats_score, 2),
-        "cosine_similarity": round(cosine_sim, 2),
-        "skill_match_score": round(skill_score, 2),
+        "ats_score": round(float(ats_score), 2),
+        "cosine_similarity": round(float(cosine_sim), 2),
+        "skill_match_score": round(float(skill_score), 2),
         "matched_skills": matched_skills,
         "missing_skills": missing_skills,
         "improvement_suggestions": suggestions

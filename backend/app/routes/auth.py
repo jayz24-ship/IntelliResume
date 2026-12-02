@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.schemas.schemas import UserCreate, UserResponse, Token
 from app.models.models import User
 from app.database.connection import get_db
+from app.core.deps import get_current_active_user
 from app.core.security import get_password_hash, verify_password, create_access_token
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated
@@ -40,3 +41,8 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Sessio
         
     access_token = create_access_token(subject=str(user.id))
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_active_user)):
+    return current_user

@@ -37,7 +37,7 @@ def get_ats_score(
     db_match = Match(
         resume_id=resume.id,
         job_id=job.id,
-        ats_score=score_data["ats_score"],
+        ats_score=float(score_data["ats_score"]),
         matched_skills=json.dumps(score_data["matched_skills"]),
         missing_skills=json.dumps(score_data["missing_skills"])
     )
@@ -77,7 +77,12 @@ def recommend_jobs(
         recommended.append({
             "job_id": job.id,
             "title": job.title,
-            "similarity_score": res["similarity_score"]
+            "company_name": job.company_name,
+            "location": job.location,
+            "is_remote": job.is_remote,
+            "source_provider": job.source_provider,
+            "apply_url": job.apply_url,
+            "similarity_score": res["similarity_score"],
         })
     return recommended
 

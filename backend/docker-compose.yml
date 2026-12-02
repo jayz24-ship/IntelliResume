@@ -1,36 +1,39 @@
-version: '3.8'
 
 services:
   web:
-    build: .
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: intelliresume-api
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/intelliresume
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=intelliresume
-      - POSTGRES_HOST=db
-      - POSTGRES_PORT=5432
-      - SECRET_KEY=yoursecretkey_please_change_in_production
-      - ALGORITHM=HS256
-      - ACCESS_TOKEN_EXPIRE_MINUTES=1440
+      ENVIRONMENT: development
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
     volumes:
-      - .:/app
-    depends_on:
-      - db
+      - ./backend:/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      - redis
+      - qdrant
 
-  db:
-    image: postgres:15-alpine
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=intelliresume
+  redis:
+    image: redis:7-alpine
+    container_name: intelliresume-redis
     ports:
-      - "5432:5432"
+      - "6379:6379"
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: intelliresume-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - qdrant_data:/qdrant/storage
 
 volumes:
-  postgres_data:
+  qdrant_data:

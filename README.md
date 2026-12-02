@@ -85,7 +85,7 @@ AI-powered recruitment intelligence platform built using NLP, transformer embedd
 │                 │                        │
 │      ┌──────────▼──────────┐             │
 │      │   RAG Chatbot       │             │
-│      │ LangChain + OpenAI  │             │
+│      │   Google Gemini     │             │
 │      └──────────┬──────────┘             │
 │                 │                        │
 │      ┌──────────▼──────────┐             │
@@ -149,9 +149,9 @@ AI Response Generation
 | Frontend       | React, TypeScript, Tailwind CSS    |
 | UI/Animations  | Framer Motion, Recharts, Shadcn UI |
 | Backend        | FastAPI, Uvicorn                   |
-| Database       | PostgreSQL                         |
+| Database       | NeonDB (Serverless PostgreSQL)     |
 | Vector DB      | Qdrant                             |
-| AI/LLM         | OpenAI, LangChain                  |
+| AI/LLM         | Google Gemini (`google-genai`)     |
 | NLP            | SpaCy, NLTK                        |
 | Embeddings     | Sentence Transformers              |
 | ML             | Scikit-learn                       |
@@ -255,11 +255,12 @@ npm run dev
 Create `.env` inside backend:
 
 ```env
-DATABASE_URL=postgresql://user:password@localhost/intelliresume
+DATABASE_URL=postgresql://user:password@ep-your-neon-host.neon.tech/neondb?sslmode=require
 
 JWT_SECRET_KEY=your_secret_key
 
-OPENAI_API_KEY=your_openai_key
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.8-flash
 
 QDRANT_URL=your_qdrant_url
 
