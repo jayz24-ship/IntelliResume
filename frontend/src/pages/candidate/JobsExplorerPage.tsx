@@ -58,9 +58,12 @@ const PROVIDERS = [
     { key: 'greenhouse', label: 'Greenhouse' },
     { key: 'lever', label: 'Lever' },
     { key: 'ashby', label: 'Ashby' },
+    { key: 'smartrecruiters', label: 'SmartRecruiters' },
+    { key: 'workable', label: 'Workable' },
     { key: 'remotive', label: 'Remotive' },
+    { key: 'remoteok', label: 'RemoteOK' },
+    { key: 'jobicy', label: 'Jobicy' },
     { key: 'arbeitnow', label: 'Arbeitnow' },
-    { key: 'adzuna_in', label: 'Adzuna India' },
 ];
 
 const INDIA_CITIES = ['All Cities', 'Bengaluru', 'Pune', 'Hyderabad', 'Mumbai', 'Delhi NCR', 'Chennai'];
@@ -69,7 +72,11 @@ const SOURCE_LABELS: Record<string, string> = {
     greenhouse: 'Greenhouse',
     lever: 'Lever',
     ashby: 'Ashby',
+    smartrecruiters: 'SmartRecruiters',
+    workable: 'Workable',
     remotive: 'Remotive',
+    remoteok: 'RemoteOK',
+    jobicy: 'Jobicy',
     arbeitnow: 'Arbeitnow',
     adzuna_in: 'Adzuna India',
     jobspy_in: 'JobSpy India',
@@ -121,6 +128,7 @@ export const JobsExplorerPage = () => {
     const [bannerDismissed, setBannerDismissed] = useState(false);
     const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
     const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+    const [sourceCounts, setSourceCounts] = useState<Record<string, number> | null>(null);
 
     const buildQueryParams = () => ({
         limit: 120,
@@ -192,6 +200,17 @@ export const JobsExplorerPage = () => {
             }
         };
         checkResume();
+        const loadSources = async () => {
+            try {
+                const { data } = await api.get<{ counts?: Record<string, number> }>('/jobs/sources');
+                if (!cancelled && data?.counts) {
+                    setSourceCounts(data.counts);
+                }
+            } catch {
+                // Keep default providers list
+            }
+        };
+        loadSources();
         return () => {
             cancelled = true;
         };
@@ -212,6 +231,14 @@ export const JobsExplorerPage = () => {
             setLastSyncedAt(Date.now());
             setLoading(true);
             await reloadJobs();
+            try {
+                const { data: srcData } = await api.get<{ counts?: Record<string, number> }>('/jobs/sources');
+                if (srcData?.counts) {
+                    setSourceCounts(srcData.counts);
+                }
+            } catch {
+                // Ignore source count refresh failure
+            }
         } catch {
             setSyncMessage('Failed to sync external job boards. Ensure the backend is running.');
         } finally {
@@ -306,7 +333,7 @@ export const JobsExplorerPage = () => {
                         </h1>
                         <p className="font-sans text-body-lg text-on-surface-variant">
                             India-first startup &amp; engineering roles indexed straight from Greenhouse, Lever, Ashby,
-                            Remotive, Arbeitnow &amp; Adzuna India.
+                            SmartRecruiters, Workable, Remotive, RemoteOK, Jobicy &amp; Arbeitnow.
                         </p>
                     </div>
 
@@ -484,7 +511,9 @@ export const JobsExplorerPage = () => {
                     <span className="mr-space-xs font-display text-label-sm font-bold uppercase tracking-wider text-outline">
                         ATS Feeds:
                     </span>
-                    {PROVIDERS.map((item) => {
+                    {PROVIDERS.filter(
+                        (item) => item.key === 'all' || !sourceCounts || (sourceCounts[item.key] ?? 0) > 0
+                    ).map((item) => {
                         const active = source === item.key;
                         return (
                             <button

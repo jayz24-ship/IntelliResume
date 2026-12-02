@@ -13,6 +13,8 @@ SOURCE_PRIORITY: Dict[str, int] = {
     "smartrecruiters": 100,
     "workable": 100,
     "remotive": 60,
+    "remoteok": 60,
+    "jobicy": 60,
     "arbeitnow": 55,
     "adzuna_in": 40,
     "jobspy_in": 30,
@@ -101,7 +103,10 @@ def upsert_and_expire_jobs(
                 existing.external_id = item.external_id
                 existing.apply_url = item.apply_url
 
-            desc_changed = existing.description_clean != item.description_clean
+            content_changed = (
+                existing.content_hash != item.content_hash
+                or existing.description_clean != item.description_clean
+            )
             existing.company_name = item.company_name
             existing.title = item.title
             existing.normalized_title = item.normalized_title
@@ -121,7 +126,7 @@ def upsert_and_expire_jobs(
             existing.posted_at = item.posted_at
             existing.last_seen_at = now
             m["updated"] += 1
-            if desc_changed:
+            if content_changed:
                 touched_for_embedding.append(existing)
         else:
             row = JobListing(

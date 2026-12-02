@@ -64,7 +64,7 @@ def infer_remote_type(
 
     if "hybrid" in wp or "hybrid" in loc_lower:
         return "hybrid"
-    if remote_hint is True or "remote" in wp or "remote" in loc_lower or "work from home" in loc_lower:
+    if remote_hint is True or "remote" in wp or "remote" in loc_lower or "work from home" in loc_lower or "work from anywhere" in loc_lower or "wfh" in loc_lower:
         return "remote"
     if wp in {"onsite", "on-site", "in-office", "office"} or "on-site" in loc_lower or "onsite" in loc_lower:
         return "onsite"
@@ -91,6 +91,8 @@ def normalize_location(
         remote_hint=remote_hint,
         description=description,
     )
+    if source in {"remotive", "remoteok", "jobicy"} and remote_type == "unspecified":
+        remote_type = "remote"
 
     matched_city: Optional[str] = None
     for pattern, canonical_city in INDIA_CITY_ALIASES:
@@ -112,8 +114,8 @@ def normalize_location(
             remote_type=remote_type,
         )
 
-    # Global remote feeds (Remotive / Arbeitnow) sometimes allow Worldwide / APAC / India
-    if source in {"remotive", "arbeitnow"}:
+    # Global remote feeds (Remotive / Arbeitnow / RemoteOK / Jobicy) sometimes allow Worldwide / APAC / India
+    if source in {"remotive", "arbeitnow", "remoteok", "jobicy"}:
         combined_text = f"{cleaned_raw} {description[:600]}"
         if WORLDWIDE_APAC_RE.search(US_FALSE_INDIA_RE.sub("", combined_text)):
             allows_india = bool(

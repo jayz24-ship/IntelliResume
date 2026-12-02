@@ -23,7 +23,12 @@ from app.schemas.schemas import (
 from app.services.matching_service import get_embedding, semantic_match
 from app.services.nlp_service import extract_skills
 from app.vector.qdrant_service import qdrant_db
-from app.worker.job_sync_tasks import _index_job_listings_in_qdrant, run_sync_pipeline, sync_all_job_sources
+from app.worker.job_sync_tasks import (
+    _index_job_listings_in_qdrant,
+    load_sync_telemetry,
+    run_sync_pipeline,
+    sync_all_job_sources,
+)
 
 router = APIRouter()
 
@@ -275,6 +280,15 @@ def get_job_sources(db: Session = Depends(get_db)):
         .all()
     )
     counts = {source: count for source, count in rows}
+
+    india_rows = (
+        db.query(JobListing.source, func.count(JobListing.id))
+        .filter(JobListing.is_active.is_(True), JobListing.is_india_job.is_(True))
+        .group_by(JobListing.source)
+        .all()
+    )
+    india_by_source = {source: count for source, count in india_rows}
+
     india_count = (
         db.query(func.count(JobListing.id))
         .filter(JobListing.is_active.is_(True), JobListing.is_india_job.is_(True))
@@ -288,11 +302,30 @@ def get_job_sources(db: Session = Depends(get_db)):
         .order_by(func.count(JobListing.id).desc())
         .all()
     )
+
+    telemetry = load_sync_telemetry(db)
+    all_sources = sorted(set(counts.keys()) | set(telemetry.keys()))
+    sources_breakdown = {}
+    for src in all_sources:
+        t = telemetry.get(src, {})
+        sources_breakdown[src] = {
+            "active_count": counts.get(src, 0),
+            "india_count": india_by_source.get(src, t.get("india_count", 0)),
+            "fetched": t.get("fetched", 0),
+            "inserted": t.get("inserted", 0),
+            "updated": t.get("updated", 0),
+            "expired": t.get("expired", 0),
+            "errors": t.get("errors", []),
+            "duration_ms": t.get("duration_ms", 0),
+            "last_synced_at": t.get("last_synced_at"),
+        }
+
     return {
         "total_jobs": sum(counts.values()),
         "india_jobs_count": india_count,
         "counts": counts,
         "india_cities": {city: count for city, count in city_rows},
+        "sources": sources_breakdown,
     }
 
 
