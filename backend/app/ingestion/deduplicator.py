@@ -10,6 +10,8 @@ SOURCE_PRIORITY: Dict[str, int] = {
     "greenhouse": 100,
     "lever": 100,
     "ashby": 100,
+    "smartrecruiters": 100,
+    "workable": 100,
     "remotive": 60,
     "arbeitnow": 55,
     "adzuna_in": 40,

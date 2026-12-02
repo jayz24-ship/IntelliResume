@@ -9,6 +9,8 @@ from app.ingestion.adzuna_india import fetch_adzuna_india_jobs
 from app.ingestion.connectors import IngestedJob, fetch_core_sources
 from app.ingestion.deduplicator import upsert_and_expire_jobs
 from app.ingestion.jobspy_india import fetch_jobspy_india_jobs
+from app.ingestion.smartrecruiters import fetch_smartrecruiters_jobs
+from app.ingestion.workable import fetch_workable_jobs
 from app.models.models import JobListing
 from app.services.matching_service import get_model
 from app.tasks.celery_app import celery_app
@@ -72,6 +74,10 @@ async def run_sync_pipeline(
     tasks = []
     if selected_core:
         tasks.append(("core", fetch_core_sources(providers=selected_core, limit_per_board=limit_per_board)))
+    if normalized_filter in (None, "smartrecruiters"):
+        tasks.append(("smartrecruiters", fetch_smartrecruiters_jobs(limit_per_board=limit_per_board)))
+    if normalized_filter in (None, "workable"):
+        tasks.append(("workable", fetch_workable_jobs(limit_per_board=limit_per_board)))
     if normalized_filter in (None, "adzuna_in"):
         tasks.append(("adzuna_in", fetch_adzuna_india_jobs()))
 
@@ -81,11 +87,11 @@ async def run_sync_pipeline(
             if isinstance(res, Exception):
                 errors.append(f"{name}: {res}")
                 continue
-            if name == "core":
-                core_jobs, core_errs, core_clean = res
-                all_jobs.extend(core_jobs)
-                errors.extend(core_errs)
-                cleanly_synced_sources.update(core_clean)
+            if name in ("core", "smartrecruiters", "workable"):
+                sub_jobs, sub_errs, sub_clean = res
+                all_jobs.extend(sub_jobs)
+                errors.extend(sub_errs)
+                cleanly_synced_sources.update(sub_clean)
             elif name == "adzuna_in":
                 adz_jobs, adz_errs = res
                 all_jobs.extend(adz_jobs)
